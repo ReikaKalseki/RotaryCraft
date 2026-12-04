@@ -55,6 +55,8 @@ import streams.block.FixedFlowBlock;
 
 public class TileEntityHydroEngine extends TileEntityEngine {
 
+	public static long lastStreamUpdateTime;
+
 	public boolean failed;
 	private boolean bedrock;
 
@@ -190,6 +192,8 @@ public class TileEntityHydroEngine extends TileEntityEngine {
 	}
 
 	private boolean handleStream(World world, int x, int y, int z, int wx, int wy, int wz, int meta, Block b, int[] pos) {
+		if (world.getTotalWorldTime() < lastStreamUpdateTime+1)
+			this.invalidateStream();
 		if (streamData != null) {
 			this.checkForOtherStreamEngines(world, x, y, z, meta);
 			if (streamData.valid(world))

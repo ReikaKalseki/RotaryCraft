@@ -85,6 +85,7 @@ public enum HandbookRegistry implements HandbookEntry {
 	ENCHANTING("Enchanting Machines"),
 	MODINTERFACE("Inter-Mod Interactions"),
 	COMPUTERCRAFT("ComputerCraft"),
+	AUXWORKTABLE("Worktable Auxiliary Functions"),
 
 	//---------------------ENGINES--------------------//
 	ENGINEDESC("Power Supply", "Engines"),
@@ -1135,6 +1136,8 @@ public enum HandbookRegistry implements HandbookEntry {
 	}
 
 	public String getNotes(int subpage) {
+		//if (this == AUXWORKTABLE)
+		//	return ?;
 		return RotaryDescriptions.getNotes(this, subpage);
 	}
 
@@ -1152,6 +1155,8 @@ public enum HandbookRegistry implements HandbookEntry {
 		if (this == COMPUTERCRAFT)
 			return true;
 		if (this == ENCHANTING)
+			return true;
+		if (this == AUXWORKTABLE)
 			return true;
 		if (this == ALERTS)
 			return !HandbookNotifications.instance.getNewAlerts().isEmpty();

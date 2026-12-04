@@ -33,6 +33,7 @@ import net.minecraft.tileentity.TileEntity;
 import net.minecraft.util.DamageSource;
 import net.minecraft.util.MathHelper;
 import net.minecraft.world.World;
+import net.minecraft.world.chunk.Chunk;
 import net.minecraftforge.client.MinecraftForgeClient;
 import net.minecraftforge.event.entity.living.LivingAttackEvent;
 import net.minecraftforge.event.entity.living.LivingDropsEvent;
@@ -44,7 +45,9 @@ import net.minecraftforge.event.entity.player.BonemealEvent;
 import net.minecraftforge.event.entity.player.PlayerInteractEvent;
 import net.minecraftforge.event.entity.player.PlayerInteractEvent.Action;
 import net.minecraftforge.event.world.BlockEvent;
+import net.minecraftforge.event.world.BlockEvent.HarvestDropsEvent;
 
+import Reika.DragonAPI.DragonAPICore;
 import Reika.DragonAPI.ModList;
 import Reika.DragonAPI.ASM.DependentMethodStripper.ClassDependent;
 import Reika.DragonAPI.ASM.DependentMethodStripper.ModDependent;
@@ -58,7 +61,7 @@ import Reika.DragonAPI.Instantiable.Event.LivingFarDespawnEvent;
 import Reika.DragonAPI.Instantiable.Event.MTReloadEvent;
 import Reika.DragonAPI.Instantiable.Event.NEIRecipeCheckEvent;
 import Reika.DragonAPI.Instantiable.Event.PlayerPlaceBlockEvent;
-import Reika.DragonAPI.Instantiable.Event.SetBlockEvent;
+import Reika.DragonAPI.Instantiable.Event.SetBlockEvent.BlockSetWatcherPre;
 import Reika.DragonAPI.Instantiable.Event.SlotEvent.AddToSlotEvent;
 import Reika.DragonAPI.Instantiable.Event.SlotEvent.RemoveFromSlotEvent;
 import Reika.DragonAPI.Instantiable.Event.TileEntityMoveEvent;
@@ -67,6 +70,7 @@ import Reika.DragonAPI.Instantiable.Event.Client.PlayerInteractEventClient;
 import Reika.DragonAPI.Libraries.ReikaEntityHelper;
 import Reika.DragonAPI.Libraries.ReikaInventoryHelper;
 import Reika.DragonAPI.Libraries.Java.ReikaObfuscationHelper;
+import Reika.DragonAPI.Libraries.Java.ReikaRandomHelper;
 import Reika.DragonAPI.Libraries.Java.ReikaReflectionHelper;
 import Reika.DragonAPI.Libraries.Registry.ReikaItemHelper;
 import Reika.DragonAPI.Libraries.Rendering.ReikaRenderHelper;
@@ -108,7 +112,7 @@ import cpw.mods.fml.common.gameevent.TickEvent.Phase;
 import cpw.mods.fml.relauncher.Side;
 import cpw.mods.fml.relauncher.SideOnly;
 
-public class RotaryEventManager {
+public class RotaryEventManager implements BlockSetWatcherPre {
 
 	public static final RotaryEventManager instance = new RotaryEventManager();
 
@@ -125,24 +129,6 @@ public class RotaryEventManager {
 		if (ItemRegistry.SHAFT.matchItem(evt.getItem())) {
 			codechicken.nei.recipe.GuiCraftingRecipe.openRecipeGui("item", MaterialRegistry.WOOD.getShaftItem());
 			evt.setCanceled(true);
-		}
-	}
-
-	@SubscribeEvent(priority = EventPriority.LOWEST)
-	public void updateStreamHydros(SetBlockEvent.Pre evt) {
-		if (!evt.isWorldgen && evt.newBlock != evt.currentBlock) {
-			if (InterfaceCache.STREAM.instanceOf(evt.newBlock) || InterfaceCache.STREAM.instanceOf(evt.currentBlock)) {
-				for (int i = -1; i <= 1; i++) {
-					for (int k = -1; k <= 1; k++) {
-						for (Object o : evt.world.getChunkFromChunkCoords(evt.chunkLocation.chunkXPos+i, evt.chunkLocation.chunkZPos+k).chunkTileEntityMap.values()) {
-							TileEntity te = (TileEntity)o;
-							if (!te.isInvalid() && te instanceof TileEntityHydroEngine) {
-								((TileEntityHydroEngine)te).invalidateStream();
-							}
-						}
-					}
-				}
-			}
 		}
 	}
 
@@ -268,10 +254,16 @@ public class RotaryEventManager {
 		}
 	}
 	 */
-	@SubscribeEvent
-	public void applyEMPEffects(SetBlockEvent.Post evt) {
-		if (!evt.isWorldgen)
-			TileEntityEMP.resetCoordinate(evt.world, evt.xCoord, evt.yCoord, evt.zCoord);
+	@Override
+	public void preBlockSet(Chunk ch, int x, int y, int z, Block bOld, Block bNew, int oldmeta, int newmeta) {
+		if (bOld != bNew || oldmeta != newmeta) {
+			TileEntityEMP.resetCoordinate(ch.worldObj, x, y, z);
+			if (ModList.STREAMS.isLoaded()) {
+				if (InterfaceCache.STREAM.instanceOf(bNew) || InterfaceCache.STREAM.instanceOf(bOld)) {
+					TileEntityHydroEngine.lastStreamUpdateTime = ch.worldObj.getTotalWorldTime();
+				}
+			}
+		}
 	}
 
 	/*
@@ -334,6 +326,18 @@ public class RotaryEventManager {
 	public void harvestSpawner(BlockEvent.BreakEvent evt) {
 		if (evt.block == Blocks.mob_spawner && ItemRegistry.BEDPICK.matchItem(evt.getPlayer().getCurrentEquippedItem())) {
 			evt.setExpToDrop(0);
+		}
+	}
+
+	@SubscribeEvent
+	public void anthraciteDrops(HarvestDropsEvent evt) {
+		if (evt.block == Blocks.coal_ore) {
+			double f = 100D / Math.ceil(40D / Math.pow(2D, evt.fortuneLevel)); //2.5% base, 5% fortune 1, 20% fortune III, 50% fortune V
+			if (ReikaRandomHelper.doWithChance(f)) {
+				int n = 1+DragonAPICore.rand.nextInt(1+evt.fortuneLevel);
+				for (int i = 0; i < n; i++)
+					evt.drops.add(ItemStacks.anthracite);
+			}
 		}
 	}
 
@@ -661,5 +665,10 @@ public class RotaryEventManager {
 				e.printStackTrace();
 			}
 		}
+	}
+
+	@Override
+	public int watcherSortIndex() {
+		return 0;
 	}
 }
