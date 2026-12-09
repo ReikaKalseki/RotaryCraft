@@ -24,6 +24,7 @@ import net.minecraftforge.fluids.FluidRegistry;
 import Reika.DragonAPI.Instantiable.Data.Maps.MultiMap;
 import Reika.DragonAPI.Instantiable.Recipe.ItemMatch;
 import Reika.DragonAPI.Libraries.ReikaInventoryHelper;
+import Reika.DragonAPI.Libraries.Java.ReikaJavaLibrary;
 import Reika.DragonAPI.Libraries.Java.ReikaRandomHelper;
 import Reika.DragonAPI.Libraries.MathSci.ReikaMathLibrary;
 import Reika.DragonAPI.Libraries.Registry.ReikaItemHelper;
@@ -80,7 +81,7 @@ public class TileEntityFuelConverter extends InventoriedPoweredLiquidIO {
 
 		public final double itemConsumptionChance;
 
-		private final ItemMatch[] ingredients;
+		private final ArrayList<ItemMatch> ingredients;
 
 		private UsablilityCondition condition;
 
@@ -93,13 +94,18 @@ public class TileEntityFuelConverter extends InventoriedPoweredLiquidIO {
 
 			itemConsumptionChance = f;
 
-			ingredients = items;
+			ingredients = ReikaJavaLibrary.makeListFrom(items);
 
 			this.register();
 		}
 
 		public FuelConversion setUsability(UsablilityCondition c) {
 			condition = c;
+			return this;
+		}
+
+		public FuelConversion addItem(ItemMatch im) {
+			ingredients.add(im);
 			return this;
 		}
 
@@ -121,8 +127,8 @@ public class TileEntityFuelConverter extends InventoriedPoweredLiquidIO {
 		}
 
 		public boolean isValidItem(ItemStack is) {
-			for (int i = 0; i < ingredients.length; i++) {
-				if (ingredients[i].match(is))
+			for (ItemMatch im : ingredients) {
+				if (im.match(is))
 					return true;
 			}
 			return false;
@@ -215,8 +221,8 @@ public class TileEntityFuelConverter extends InventoriedPoweredLiquidIO {
 	}
 
 	private boolean hasItems(FuelConversion c) {
-		for (int i = 0; i < c.ingredients.length; i++) {
-			if (!ReikaInventoryHelper.checkForItemStack(c.ingredients[i], inv)) {
+		for (ItemMatch im : c.ingredients) {
+			if (!ReikaInventoryHelper.checkForItemStack(im, inv)) {
 				return false;
 			}
 		}
@@ -224,9 +230,9 @@ public class TileEntityFuelConverter extends InventoriedPoweredLiquidIO {
 	}
 
 	private void consumeItems(FuelConversion c) {
-		for (int i = 0; i < c.ingredients.length; i++) {
+		for (ItemMatch im : c.ingredients) {
 			if (ReikaRandomHelper.doWithChance(c.itemConsumptionChance))
-				ReikaInventoryHelper.decrStack(ReikaInventoryHelper.locateInInventory(c.ingredients[i], inv), inv);
+				ReikaInventoryHelper.decrStack(ReikaInventoryHelper.locateInInventory(im, inv), inv);
 		}
 	}
 

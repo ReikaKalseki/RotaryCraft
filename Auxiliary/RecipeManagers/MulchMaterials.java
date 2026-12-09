@@ -119,15 +119,15 @@ public class MulchMaterials {
 		this.addValue(ItemStacks.sawdust.copy(), 1);
 	}
 
-	private void addValue(Item i, int amt) {
+	public void addValue(Item i, int amt) {
 		this.addValue(new ItemStack(i), amt);
 	}
 
-	private void addValue(Block i, int amt) {
+	public void addValue(Block i, int amt) {
 		this.addValue(new ItemStack(i), amt);
 	}
 
-	private void addValue(ItemStack is, int amt) {
+	public void addValue(ItemStack is, int amt) {
 		if (is == null || is.getItem() == null) {
 			RotaryCraft.logger.logError("Tried to add mulch recipe for a stack which does not exist!");
 			Thread.dumpStack();
