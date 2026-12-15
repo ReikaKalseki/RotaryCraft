@@ -118,6 +118,7 @@ import Reika.RotaryCraft.Registry.MachineRegistry;
 import Reika.RotaryCraft.Registry.RotaryAchievements;
 import Reika.RotaryCraft.TileEntities.Processing.TileEntityExtractor;
 import Reika.RotaryCraft.TileEntities.Processing.TileEntityGrinder;
+import Reika.RotaryCraft.TileEntities.Production.TileEntityWorktable;
 import Reika.RotaryCraft.TileEntities.Storage.TileEntityFluidCompressor;
 import Reika.RotaryCraft.TileEntities.Storage.TileEntityReservoir;
 
@@ -553,6 +554,7 @@ public class RotaryCraft extends DragonAPIMod {
 		TileEntityReservoir.initCreativeFluids();
 		TileEntityFluidCompressor.initCreativeFluids();
 		ItemFuelTank.initCreativeFluids();
+		TileEntityWorktable.loadAuxRecipes();
 
 		RotaryIntegrationManager.verifyClassIntegrity();
 

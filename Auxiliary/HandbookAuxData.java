@@ -58,16 +58,16 @@ import Reika.RotaryCraft.Auxiliary.RecipeManagers.RecipesBlastFurnace.BlastCraft
 import Reika.RotaryCraft.Auxiliary.RecipeManagers.RecipesBlastFurnace.BlastFurnacePattern;
 import Reika.RotaryCraft.Auxiliary.RecipeManagers.RecipesBlastFurnace.BlastRecipe;
 import Reika.RotaryCraft.Auxiliary.RecipeManagers.WorktableRecipes;
-import Reika.RotaryCraft.Items.Tools.ItemJetPack.PackUpgrades;
 import Reika.RotaryCraft.Registry.BlockRegistry;
 import Reika.RotaryCraft.Registry.ConfigRegistry;
 import Reika.RotaryCraft.Registry.DurationRegistry;
-import Reika.RotaryCraft.Registry.EngineType;
 import Reika.RotaryCraft.Registry.HandbookRegistry;
 import Reika.RotaryCraft.Registry.ItemRegistry;
 import Reika.RotaryCraft.Registry.MachineRegistry;
 import Reika.RotaryCraft.Registry.MobBait;
 import Reika.RotaryCraft.Registry.PowerReceivers;
+import Reika.RotaryCraft.TileEntities.Production.TileEntityWorktable;
+import Reika.RotaryCraft.TileEntities.Production.TileEntityWorktable.CombinationRecipe;
 import Reika.RotaryCraft.TileEntities.World.TileEntityTerraformer;
 import Reika.RotaryCraft.TileEntities.World.TileEntityTerraformer.BiomeTransform;
 
@@ -302,6 +302,7 @@ public final class HandbookAuxData {
 			api.drawItemStackWithTooltip(ri, f, BlockRegistry.BLASTGLASS.getStackOf(), dx+145, dy+28);
 		}
 		else if (h == HandbookRegistry.JETPACK) {
+			/*
 			int k = (int)((System.nanoTime()/6000000000L)%5);
 			int k2 = (int)((System.nanoTime()/3000000000L)%2);
 			int k3 = (int)((System.nanoTime()/2000000000L)%3);
@@ -348,7 +349,7 @@ public final class HandbookAuxData {
 				api.drawItemStackWithTooltip(ri, f, pack, dx+90, dy+28);
 				api.drawItemStack(ri, f, out, dx+166, dy+28);
 				api.drawMultilineTooltip(out, dx+166, dy+28);
-			}
+			}*/
 		}
 		else if (h == HandbookRegistry.JUMPBOOTS) {
 			int k = (int)((System.nanoTime()/2000000000)%2);
@@ -468,6 +469,11 @@ public final class HandbookAuxData {
 		else if (h == HandbookRegistry.STRONGSPRING) {
 			ItemStack is = ItemRegistry.STRONGCOIL.getStackOf();
 			MachineRecipeRenderer.instance.drawBlastFurnaceCrafting(dx+99, dy+18, dx+181, dy+32, is);
+		}
+		else if (h == HandbookRegistry.AUXWORKTABLE) {
+			List<CombinationRecipe> li = TileEntityWorktable.getCombinationRecipes();
+			CombinationRecipe cr = li.get(subpage);
+			api.drawRecipe(ri, f, dx+72, dy+18, cr.getRenderStacks(), dx+162, dy+32, cr.getRenderOutput(), false);
 		}
 		//else if (h == HandbookRegistry.BEDINGOT) {
 		//	ItemStack is = ItemStacks.bedingot;

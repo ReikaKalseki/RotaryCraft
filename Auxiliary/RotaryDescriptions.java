@@ -620,6 +620,7 @@ public final class RotaryDescriptions {
 		addNotes(MachineRegistry.SPILLER, PowerReceivers.SPILLER.getMinPower());
 		addNotes(MachineRegistry.FILLER, PowerReceivers.FILLER.getMinPower());
 		addNotes(MachineRegistry.GATLING, PowerReceivers.GATLING.getMinPower(), PowerReceivers.GATLING.getMinSpeed());
+		addNotes(MachineRegistry.WORKTABLE, ConfigRegistry.TABLEMACHINES.getState() ? "" : "Required to craft any machines\n\n", HandbookRegistry.AUXWORKTABLE.getTitle());
 
 		addNotes(MachineRegistry.MAGNETIC, EnergyToPowerBase.MAXTEMP);
 		addNotes(MachineRegistry.PNEUENGINE, EnergyToPowerBase.MAXTEMP);

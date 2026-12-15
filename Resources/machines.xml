@@ -645,7 +645,7 @@
 			The worktable is the crafting grid on which all machines must be crafted, with the exception of the Blast Furnace and the worktable itself. Simply use it as an ordinary crafting table. To actually craft the products, give it a redstone signal or click the item in the right hand side. The workbench is also used to recharge spring-powered tools. Simply put a new spring and the tool in the left slot, and take the products from the right. Unlike a crafting table, the workbench stores its contents.
 		</desc>
 		<note>
-			Required to craft any machines
+			%sCan perform certain combinations and manipulations of tools, see %s for details
 		</note>
 	</worktable>
 	<liquidconverter>

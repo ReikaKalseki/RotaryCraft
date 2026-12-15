@@ -58,6 +58,7 @@ import Reika.RotaryCraft.Registry.Flywheels;
 import Reika.RotaryCraft.Registry.HandbookRegistry;
 import Reika.RotaryCraft.Registry.MachineRegistry;
 import Reika.RotaryCraft.Registry.MaterialRegistry;
+import Reika.RotaryCraft.TileEntities.Production.TileEntityWorktable;
 import Reika.RotaryCraft.TileEntities.Transmission.TileEntityAdvancedGear;
 
 import codechicken.nei.NEIClientConfig;
@@ -184,6 +185,8 @@ public class GuiHandbook extends GuiScreen
 			return PackModificationTracker.instance.getModifications(RotaryCraft.instance).size()/3;
 		if (h == HandbookRegistry.ENCHANTING)
 			return MachineRegistry.getEnchantableMachineList().getSize();
+		if (h == HandbookRegistry.AUXWORKTABLE)
+			return TileEntityWorktable.getCombinationRecipes().size()-1;
 		return h.hasSubpages() ? 1+h.getBonusSubpages() : h.getBonusSubpages();
 	}
 
@@ -337,6 +340,8 @@ public class GuiHandbook extends GuiScreen
 			return PageType.BLACKBOX;
 		if (h == HandbookRegistry.PACKMODS)
 			return PageType.BLACKBOX;
+		if (h == HandbookRegistry.AUXWORKTABLE)
+			return PageType.CRAFTING;
 		if (subpage >= 1)
 			return PageType.PLAIN;
 		if (h == HandbookRegistry.STEELINGOT)
@@ -644,7 +649,10 @@ public class GuiHandbook extends GuiScreen
 		if (this.isOnTOC()) {
 			posY -= 44;
 		}
-		if (subpage == 0 || h.sameTextAllSubpages()) {
+		if (h == HandbookRegistry.AUXWORKTABLE) {
+			fontRendererObj.drawSplitString(TileEntityWorktable.getCombinationRecipes().get(subpage).description, px, posY+descY, 242, c);
+		}
+		else if (subpage == 0 || h.sameTextAllSubpages()) {
 			fontRendererObj.drawSplitString(this.parseHandbookText(h.getData()), px, posY+descY, 242, c);
 		}
 		else {
@@ -658,7 +666,7 @@ public class GuiHandbook extends GuiScreen
 
 		super.drawScreen(x, y, f);
 
-		if (subpage == 0 && !disable)
+		if ((subpage == 0 || h == HandbookRegistry.AUXWORKTABLE) && !disable)
 			this.drawRecipes();
 
 		if (!this.isLimitedView()) {

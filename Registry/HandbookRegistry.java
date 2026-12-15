@@ -819,6 +819,8 @@ public enum HandbookRegistry implements HandbookEntry {
 			return false;
 		if (this == STRONGSPRING)
 			return false;
+		if (this == AUXWORKTABLE)
+			return false;
 		//if (this == BEDINGOT)
 		//	return false;
 		if (this == ALLOYING)
@@ -1116,6 +1118,8 @@ public enum HandbookRegistry implements HandbookEntry {
 			return ItemStacks.silveringot;
 		if (this == STRONGSPRING)
 			return ItemRegistry.STRONGCOIL.getStackOf();
+		if (this == AUXWORKTABLE)
+			return MachineRegistry.WORKTABLE.getCraftedProduct();
 		//if (this == BEDINGOT)
 		//	return ItemStacks.bedingot;
 		if (this == ALLOYING)
@@ -1136,8 +1140,6 @@ public enum HandbookRegistry implements HandbookEntry {
 	}
 
 	public String getNotes(int subpage) {
-		//if (this == AUXWORKTABLE)
-		//	return ?;
 		return RotaryDescriptions.getNotes(this, subpage);
 	}
 
