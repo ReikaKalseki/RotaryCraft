@@ -10,6 +10,7 @@
 package Reika.RotaryCraft.TileEntities.Production;
 
 import java.util.ArrayList;
+import java.util.Collections;
 import java.util.List;
 
 import net.minecraft.entity.player.EntityPlayer;
@@ -20,6 +21,8 @@ import net.minecraft.nbt.NBTTagCompound;
 import net.minecraft.world.World;
 import net.minecraftforge.common.MinecraftForge;
 import net.minecraftforge.oredict.OreDictionary;
+import net.minecraftforge.oredict.ShapedOreRecipe;
+import net.minecraftforge.oredict.ShapelessOreRecipe;
 
 import Reika.DragonAPI.Instantiable.Recipe.CraftingInputMatrix;
 import Reika.DragonAPI.Instantiable.Recipe.ItemMatch;
@@ -61,6 +64,273 @@ public class TileEntityWorktable extends InventoriedRCTileEntity implements Craf
 	private boolean hasUpgrade;
 	private WorktableRecipe toCraft;
 
+	private static final ArrayList<CombinationRecipe> combinationRecipes = new ArrayList();
+
+	public static class CombinationRecipe {
+
+		public final String description;
+		public final IRecipe recipe;
+
+		private CombinationRecipe(String desc, IRecipe ir) {
+			description = desc;
+			recipe = ir;
+		}
+
+		private void tick(TileEntityWorktable te) {
+			if (recipe.matches(te.matrix, te.worldObj)) {
+				te.inv[9] = recipe.getCraftingResult(te.matrix);
+				for (int i = 0; i < 9; i++) {
+					ReikaInventoryHelper.decrStack(i, te.inv);
+				}
+				SoundRegistry.CRAFT.playSoundAtBlock(te);
+			}
+		}
+
+	}
+
+	public static List<CombinationRecipe> getCombinationRecipes() {
+		return Collections.unmodifiableList(combinationRecipes);
+	}
+
+	private static void addCombinationRecipe(String desc, IRecipe ir) {
+		combinationRecipes.add(new CombinationRecipe(desc, ir));
+	}
+
+	private static void addShapelessCombinationRecipe(String desc, ItemStack out, Object... recipe) {
+		addCombinationRecipe(desc, new ShapelessOreRecipe(out, recipe));
+	}
+
+	private static void addShapedCombinationRecipe(String desc, ItemStack out, Object... recipe) {
+		addCombinationRecipe(desc, new ShapedOreRecipe(out, recipe));
+	}
+
+	static {
+
+	}
+
+	private static abstract class TwoToOneRecipe extends CombinationRecipe {
+
+		private final ItemMatch item1;
+		private final ItemMatch item2;
+
+		@Override
+		protected final void tick(TileEntityWorktable te) {
+			int armorslot = ReikaInventoryHelper.locateInInventory(ItemRegistry.BEDBOOTS.getItemInstance(), inv);
+			int jumpslot = ReikaInventoryHelper.locateInInventory(ItemRegistry.JUMP.getItemInstance(), inv);
+			if (jumpslot != -1 && armorslot != -1 && ReikaInventoryHelper.hasNEmptyStacks(inv, 17)) {
+				NBTTagCompound tag = (NBTTagCompound)inv[armorslot].stackTagCompound.copy();
+				inv[jumpslot] = null;
+				inv[armorslot] = null;
+				ItemStack is = ItemRegistry.BEDJUMP.getEnchantedStack();
+				ReikaNBTHelper.combineNBT(is.stackTagCompound, tag);
+				inv[9] = is;
+			}
+		}
+
+		protected abstract ItemStack getOutput(ItemStack in1, ItemStack in2);
+
+	}
+
+	private static class ToolCharging extends CombinationRecipe {
+
+		@Override
+		protected void tick(TileEntityWorktable te) {
+			int coilslot = ReikaInventoryHelper.locateInInventory(ItemRegistry.SPRING.getItemInstance(), te.inv);
+			if (coilslot == -1)
+				coilslot = ReikaInventoryHelper.locateInInventory(ItemRegistry.STRONGCOIL.getItemInstance(), te.inv);
+			Item toolid = te.getTool();
+			int toolslot = ReikaInventoryHelper.locateInInventory(toolid, te.inv);
+
+			if (toolslot != -1 && coilslot != -1 && ReikaInventoryHelper.hasNEmptyStacks(te.inv, 17)) {
+				Item coilid = te.inv[coilslot].getItem();
+				int coilmeta = te.inv[coilslot].getItemDamage();
+				ItemStack tool = te.inv[toolslot];
+				if (toolid instanceof ChargeableTool) {
+					int newcoilcharge = ((ChargeableTool)toolid).setCharged(tool, coilmeta, coilid == ItemRegistry.STRONGCOIL.getItemInstance());
+					ItemStack newcoil = new ItemStack(coilid, 1, newcoilcharge);
+					te.inv[toolslot] = null;
+					te.inv[coilslot] = null;
+					te.inv[9] = tool.copy();
+					te.inv[10] = newcoil;
+				}
+				else {
+					int toolmeta = tool.getItemDamage();
+					ItemStack newtool = new ItemStack(toolid, 1, coilmeta);
+					NBTTagCompound tag = tool.stackTagCompound != null ? (NBTTagCompound)tool.stackTagCompound.copy() : null;
+					newtool.stackTagCompound = tag;
+					ItemStack newcoil = new ItemStack(coilid, 1, toolmeta);
+					te.inv[toolslot] = null;
+					te.inv[coilslot] = null;
+					te.inv[9] = newtool;
+					te.inv[10] = newcoil;
+				}
+			}
+		}
+
+	}
+
+	static {
+		combinationRecipes.add(new ToolCharging());
+	}
+
+	public static enum CombinationRecipes {
+		TOOLCHARGE,
+		JETPLATE,
+		JETPROP,
+		JETCOOL,
+		JETWING,
+		BEDJUMP,
+		HELMET,
+		;
+
+		public static final CombinationRecipes[] recipes = values();
+
+		private void tick(TileEntityWorktable te) {
+			switch(this) {
+				case BEDJUMP:
+
+					break;
+				case HELMET:
+					int armorslot = ReikaInventoryHelper.locateInInventory(ItemRegistry.BEDHELM.getItemInstance(), inv);
+					if (armorslot == -1)
+						armorslot = ReikaInventoryHelper.locateInInventory(ItemRegistry.BEDREVEAL.getItemInstance(), inv);
+					if (armorslot != -1) {
+						for (int i = 0; i < HelmetUpgrades.list.length; i++) {
+							HelmetUpgrades g = HelmetUpgrades.list[i];
+							if (g.isAvailable && !g.existsOn(inv[armorslot])) {
+								ItemMatch[] rec = g.getUpgradeItems();
+								boolean flag = false;
+								int itemslot = -1;
+								if (rec.length == 1) { //shapeless
+									itemslot = ReikaInventoryHelper.locateInInventory(rec[0], inv);
+									flag = itemslot != -1;
+								}
+								else if (armorslot == 4) {
+									boolean flag2 = true;
+									for (int k = 0; k < rec.length; k++) {
+										ItemMatch is = rec[k];
+										ItemStack in = inv[k >= 4 ? k+1 : k];
+										if (!is.match(in)) {
+											flag2 = false;
+											break;
+										}
+									}
+									flag = flag2;
+								}
+								if (flag && ReikaInventoryHelper.isEmptyFrom(this, 9, 17)) {
+									ItemStack is = inv[armorslot].copy();
+									if (itemslot != -1) {
+										inv[itemslot] = null;
+										inv[armorslot] = null;
+									}
+									else {
+										for (int k = 0; k < 9; k++) {
+											ReikaInventoryHelper.decrStack(k, inv);
+										}
+										inv[armorslot] = null;
+									}
+									g.enable(is, true);
+									inv[9] = is;
+								}
+							}
+						}
+					}
+					break;
+				case JETCOOL:
+					ItemStack is = inv[4];
+					if (is != null) {
+						Item item = is.getItem();
+						if (item instanceof ItemJetPack) {
+							ItemJetPack pack = (ItemJetPack)item;
+							if (!PackUpgrades.COOLING.existsOn(is)) {
+								boolean items = ReikaItemHelper.matchStacks(inv[3], MachineRegistry.COOLINGFIN.getCraftedProduct());
+								items &= ReikaItemHelper.matchStacks(inv[5], MachineRegistry.COOLINGFIN.getCraftedProduct());
+								if (items) {
+									ReikaInventoryHelper.decrStack(3, inv);
+									ReikaInventoryHelper.decrStack(5, inv);
+									PackUpgrades.COOLING.enable(is, true);
+									inv[13] = is.copy();
+									inv[4] = null;
+								}
+							}
+						}
+					}
+					break;
+				case JETPLATE:
+					boolean bed = false;
+					int plateslot = ReikaInventoryHelper.locateInInventory(ItemRegistry.BEDCHEST.getItemInstance(), inv);
+					if (plateslot == -1)
+						plateslot = ReikaInventoryHelper.locateInInventory(ItemRegistry.STEELCHEST.getItemInstance(), inv);
+					else
+						bed = true;
+					//ReikaJavaLibrary.pConsole(plateslot, Side.SERVER);
+					int jetslot = ReikaInventoryHelper.locateInInventory(ItemRegistry.JETPACK.getItemInstance(), inv);
+					if (jetslot != -1 && plateslot != -1 && plateslot < 9 && jetslot < 9 && ReikaInventoryHelper.hasNEmptyStacks(inv, 17)) {
+						ItemStack jet = inv[jetslot];
+						ItemStack plate = inv[plateslot];
+						NBTTagCompound tag1 = plate.stackTagCompound != null ? (NBTTagCompound)plate.stackTagCompound.copy() : null;
+						NBTTagCompound tag2 = jet.stackTagCompound != null ? (NBTTagCompound)jet.stackTagCompound.copy() : null;
+						inv[jetslot] = null;
+						inv[plateslot] = null;
+						ItemStack is = bed ? ItemRegistry.BEDPACK.getEnchantedStack() : ItemRegistry.STEELPACK.getStackOf();
+						if (is.stackTagCompound == null)
+							is.stackTagCompound = new NBTTagCompound();
+						ReikaNBTHelper.combineNBT(is.stackTagCompound, tag1);
+						ReikaNBTHelper.combineNBT(is.stackTagCompound, tag2);
+						inv[9] = is;
+						for (PackUpgrades u : PackUpgrades.values()) {
+							if (u.existsOn(jet)) {
+								u.enable(is, true);
+							}
+						}
+					}
+					break;
+				case JETPROP:
+					ItemStack is = inv[4];
+					if (is != null) {
+						Item item = is.getItem();
+						if (item instanceof ItemJetPack) {
+							ItemJetPack pack = (ItemJetPack)item;
+							if (!PackUpgrades.JET.existsOn(is)) {
+								if (ReikaItemHelper.matchStacks(inv[7], EngineType.JET.getCraftedProduct())) {
+									ReikaInventoryHelper.decrStack(7, inv);
+									PackUpgrades.JET.enable(is, true);
+									inv[13] = is.copy();
+									inv[4] = null;
+								}
+							}
+						}
+					}
+					break;
+				case JETWING:
+					ItemStack is = inv[4];
+					if (is != null) {
+						Item item = is.getItem();
+						if (item instanceof ItemJetPack) {
+							ItemJetPack pack = (ItemJetPack)item;
+							if (!PackUpgrades.WING.existsOn(is)) {
+								ItemStack ingot = pack.getMaterial();
+								for (int i = 0; i < 3; i++) {
+									if (!ReikaItemHelper.matchStacks(inv[i], ingot))
+										return;
+								}
+								for (int i = 0; i < 3; i++) {
+									ReikaInventoryHelper.decrStack(i, inv);
+								}
+								PackUpgrades.WING.enable(is, true);
+								inv[13] = is.copy();
+								inv[4] = null;
+							}
+						}
+					}
+					break;
+				case TOOLCHARGE:
+
+					break;
+			}
+		}
+	}
+
 	@Override
 	public void updateEntity(World world, int x, int y, int z, int meta) {
 		if (!world.isRemote) {
@@ -74,15 +344,8 @@ public class TileEntityWorktable extends InventoriedRCTileEntity implements Craf
 				}
 			}
 			if (this.isReadyToCraft()) {
-				if (this.getTicksExisted()%4 == 0) {
-					this.chargeTools();
-					this.makeJetplate();
-					this.makeJetPropel();
-					this.coolJetpacks();
-					this.wingJetpacks();
-					this.makeBedjump();
-					this.makeHelmetUpgrades();
-				}
+				CombinationRecipes cr = CombinationRecipes.recipes[this.getTicksExisted()%CombinationRecipes.recipes.length];
+				cr.tick(this);
 			}
 		}
 	}
@@ -95,115 +358,6 @@ public class TileEntityWorktable extends InventoriedRCTileEntity implements Craf
 					this.uncraft();
 			}
 			this.uncraftJetplate();
-		}
-	}
-
-	private void makeHelmetUpgrades() {
-		int armorslot = ReikaInventoryHelper.locateInInventory(ItemRegistry.BEDHELM.getItemInstance(), inv);
-		if (armorslot == -1)
-			armorslot = ReikaInventoryHelper.locateInInventory(ItemRegistry.BEDREVEAL.getItemInstance(), inv);
-		if (armorslot != -1) {
-			for (int i = 0; i < HelmetUpgrades.list.length; i++) {
-				HelmetUpgrades g = HelmetUpgrades.list[i];
-				if (g.isAvailable && !g.existsOn(inv[armorslot])) {
-					ItemMatch[] rec = g.getUpgradeItems();
-					boolean flag = false;
-					int itemslot = -1;
-					if (rec.length == 1) { //shapeless
-						itemslot = ReikaInventoryHelper.locateInInventory(rec[0], inv);
-						flag = itemslot != -1;
-					}
-					else if (armorslot == 4) {
-						boolean flag2 = true;
-						for (int k = 0; k < rec.length; k++) {
-							ItemMatch is = rec[k];
-							ItemStack in = inv[k >= 4 ? k+1 : k];
-							if (!is.match(in)) {
-								flag2 = false;
-								break;
-							}
-						}
-						flag = flag2;
-					}
-					if (flag && ReikaInventoryHelper.isEmptyFrom(this, 9, 17)) {
-						ItemStack is = inv[armorslot].copy();
-						if (itemslot != -1) {
-							inv[itemslot] = null;
-							inv[armorslot] = null;
-						}
-						else {
-							for (int k = 0; k < 9; k++) {
-								ReikaInventoryHelper.decrStack(k, inv);
-							}
-							inv[armorslot] = null;
-						}
-						g.enable(is, true);
-						inv[9] = is;
-					}
-				}
-			}
-		}
-	}
-
-	private void coolJetpacks() {
-		ItemStack is = inv[4];
-		if (is != null) {
-			Item item = is.getItem();
-			if (item instanceof ItemJetPack) {
-				ItemJetPack pack = (ItemJetPack)item;
-				if (!PackUpgrades.COOLING.existsOn(is)) {
-					boolean items = ReikaItemHelper.matchStacks(inv[3], MachineRegistry.COOLINGFIN.getCraftedProduct());
-					items &= ReikaItemHelper.matchStacks(inv[5], MachineRegistry.COOLINGFIN.getCraftedProduct());
-					if (items) {
-						ReikaInventoryHelper.decrStack(3, inv);
-						ReikaInventoryHelper.decrStack(5, inv);
-						PackUpgrades.COOLING.enable(is, true);
-						inv[13] = is.copy();
-						inv[4] = null;
-					}
-				}
-			}
-		}
-	}
-
-	private void makeJetPropel() {
-		ItemStack is = inv[4];
-		if (is != null) {
-			Item item = is.getItem();
-			if (item instanceof ItemJetPack) {
-				ItemJetPack pack = (ItemJetPack)item;
-				if (!PackUpgrades.JET.existsOn(is)) {
-					if (ReikaItemHelper.matchStacks(inv[7], EngineType.JET.getCraftedProduct())) {
-						ReikaInventoryHelper.decrStack(7, inv);
-						PackUpgrades.JET.enable(is, true);
-						inv[13] = is.copy();
-						inv[4] = null;
-					}
-				}
-			}
-		}
-	}
-
-	private void wingJetpacks() {
-		ItemStack is = inv[4];
-		if (is != null) {
-			Item item = is.getItem();
-			if (item instanceof ItemJetPack) {
-				ItemJetPack pack = (ItemJetPack)item;
-				if (!PackUpgrades.WING.existsOn(is)) {
-					ItemStack ingot = pack.getMaterial();
-					for (int i = 0; i < 3; i++) {
-						if (!ReikaItemHelper.matchStacks(inv[i], ingot))
-							return;
-					}
-					for (int i = 0; i < 3; i++) {
-						ReikaInventoryHelper.decrStack(i, inv);
-					}
-					PackUpgrades.WING.enable(is, true);
-					inv[13] = is.copy();
-					inv[4] = null;
-				}
-			}
 		}
 	}
 
@@ -283,19 +437,6 @@ public class TileEntityWorktable extends InventoriedRCTileEntity implements Craf
 			}
 		}
 		return smallest < Integer.MAX_VALUE ? smallest : -1;
-	}
-
-	private void makeBedjump() {
-		int armorslot = ReikaInventoryHelper.locateInInventory(ItemRegistry.BEDBOOTS.getItemInstance(), inv);
-		int jumpslot = ReikaInventoryHelper.locateInInventory(ItemRegistry.JUMP.getItemInstance(), inv);
-		if (jumpslot != -1 && armorslot != -1 && ReikaInventoryHelper.hasNEmptyStacks(inv, 17)) {
-			NBTTagCompound tag = (NBTTagCompound)inv[armorslot].stackTagCompound.copy();
-			inv[jumpslot] = null;
-			inv[armorslot] = null;
-			ItemStack is = ItemRegistry.BEDJUMP.getEnchantedStack();
-			ReikaNBTHelper.combineNBT(is.stackTagCompound, tag);
-			inv[9] = is;
-		}
 	}
 
 	public boolean canUncraft() {
@@ -409,39 +550,6 @@ public class TileEntityWorktable extends InventoriedRCTileEntity implements Craf
 		return 0;
 	}
 
-	private void chargeTools() {
-		int coilslot = ReikaInventoryHelper.locateInInventory(ItemRegistry.SPRING.getItemInstance(), inv);
-		if (coilslot == -1)
-			coilslot = ReikaInventoryHelper.locateInInventory(ItemRegistry.STRONGCOIL.getItemInstance(), inv);
-		Item toolid = this.getTool();
-		int toolslot = ReikaInventoryHelper.locateInInventory(toolid, inv);
-
-		if (toolslot != -1 && coilslot != -1 && ReikaInventoryHelper.hasNEmptyStacks(inv, 17)) {
-			Item coilid = inv[coilslot].getItem();
-			int coilmeta = inv[coilslot].getItemDamage();
-			ItemStack tool = inv[toolslot];
-			if (toolid instanceof ChargeableTool) {
-				int newcoilcharge = ((ChargeableTool)toolid).setCharged(tool, coilmeta, coilid == ItemRegistry.STRONGCOIL.getItemInstance());
-				ItemStack newcoil = new ItemStack(coilid, 1, newcoilcharge);
-				inv[toolslot] = null;
-				inv[coilslot] = null;
-				inv[9] = tool.copy();
-				inv[10] = newcoil;
-			}
-			else {
-				int toolmeta = tool.getItemDamage();
-				ItemStack newtool = new ItemStack(toolid, 1, coilmeta);
-				NBTTagCompound tag = tool.stackTagCompound != null ? (NBTTagCompound)tool.stackTagCompound.copy() : null;
-				newtool.stackTagCompound = tag;
-				ItemStack newcoil = new ItemStack(coilid, 1, toolmeta);
-				inv[toolslot] = null;
-				inv[coilslot] = null;
-				inv[9] = newtool;
-				inv[10] = newcoil;
-			}
-		}
-	}
-
 	private Item getTool() {
 		for (int i = 0; i < 9; i++) {
 			ItemStack is = inv[i];
@@ -451,36 +559,6 @@ public class TileEntityWorktable extends InventoriedRCTileEntity implements Craf
 			}
 		}
 		return null;
-	}
-
-	private void makeJetplate() {
-		boolean bed = false;
-		int plateslot = ReikaInventoryHelper.locateInInventory(ItemRegistry.BEDCHEST.getItemInstance(), inv);
-		if (plateslot == -1)
-			plateslot = ReikaInventoryHelper.locateInInventory(ItemRegistry.STEELCHEST.getItemInstance(), inv);
-		else
-			bed = true;
-		//ReikaJavaLibrary.pConsole(plateslot, Side.SERVER);
-		int jetslot = ReikaInventoryHelper.locateInInventory(ItemRegistry.JETPACK.getItemInstance(), inv);
-		if (jetslot != -1 && plateslot != -1 && plateslot < 9 && jetslot < 9 && ReikaInventoryHelper.hasNEmptyStacks(inv, 17)) {
-			ItemStack jet = inv[jetslot];
-			ItemStack plate = inv[plateslot];
-			NBTTagCompound tag1 = plate.stackTagCompound != null ? (NBTTagCompound)plate.stackTagCompound.copy() : null;
-			NBTTagCompound tag2 = jet.stackTagCompound != null ? (NBTTagCompound)jet.stackTagCompound.copy() : null;
-			inv[jetslot] = null;
-			inv[plateslot] = null;
-			ItemStack is = bed ? ItemRegistry.BEDPACK.getEnchantedStack() : ItemRegistry.STEELPACK.getStackOf();
-			if (is.stackTagCompound == null)
-				is.stackTagCompound = new NBTTagCompound();
-			ReikaNBTHelper.combineNBT(is.stackTagCompound, tag1);
-			ReikaNBTHelper.combineNBT(is.stackTagCompound, tag2);
-			inv[9] = is;
-			for (PackUpgrades u : PackUpgrades.values()) {
-				if (u.existsOn(jet)) {
-					u.enable(is, true);
-				}
-			}
-		}
 	}
 
 	private void uncraftJetplate() {

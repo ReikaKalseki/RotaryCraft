@@ -57,7 +57,7 @@ public final class CanolaHandler implements CustomCropHandler {
 
 	@Override
 	public ArrayList<ItemStack> getAdditionalDrops(World world, int x, int y, int z, Block id, int meta, int fortune) {
-		return new ArrayList();
+		return null;
 	}
 
 	@Override

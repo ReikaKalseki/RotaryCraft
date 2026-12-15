@@ -331,7 +331,7 @@ public class RotaryEventManager implements BlockSetWatcherPre {
 
 	@SubscribeEvent
 	public void anthraciteDrops(HarvestDropsEvent evt) {
-		if (evt.block == Blocks.coal_ore) {
+		if (evt.block == Blocks.coal_ore && !evt.isSilkTouching) {
 			double f = 100D / Math.ceil(40D / Math.pow(2D, evt.fortuneLevel)); //2.5% base, 5% fortune 1, 20% fortune III, 50% fortune V
 			if (ReikaRandomHelper.doWithChance(f)) {
 				int n = 1+DragonAPICore.rand.nextInt(1+evt.fortuneLevel);

@@ -86,7 +86,14 @@ build/
 *.pidb
 *.log
 *.scc
-*.info
+*.pdn
+*.txt
+*.tcn
+*.rar
+*.zip
+*.7z
+*.obj
+*.jpg
 
 # Visual C++ cache files
 ipch/
