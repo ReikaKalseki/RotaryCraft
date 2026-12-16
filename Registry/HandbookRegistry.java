@@ -217,7 +217,6 @@ public enum HandbookRegistry implements HandbookEntry {
 	SELFDESTRUCT(MachineRegistry.SELFDESTRUCT),
 	EMP(MachineRegistry.EMP),
 	AIRGUN(MachineRegistry.AIRGUN),
-	VDG(MachineRegistry.VANDEGRAFF),
 	GATLING(MachineRegistry.GATLING),
 	FLAMETURRET(MachineRegistry.FLAMETURRET),
 
@@ -243,6 +242,7 @@ public enum HandbookRegistry implements HandbookEntry {
 	LIGHTBRID(MachineRegistry.LIGHTBRIDGE),
 	RESERVOIR(MachineRegistry.RESERVOIR),
 	DETECTOR(MachineRegistry.PLAYERDETECTOR),
+	VDG(MachineRegistry.VANDEGRAFF),
 	CHEST(MachineRegistry.SCALECHEST),
 	SPILLER(MachineRegistry.SPILLER),
 	SMOKE(MachineRegistry.SMOKEDETECTOR),

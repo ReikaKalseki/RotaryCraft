@@ -157,8 +157,10 @@ public class RecipesDryingBed extends RecipeHandler implements DryingBedManager 
 		if (li == null || li.isEmpty()) {
 			li = OreDictionary.getOres("itemRubber");
 		}
-		if (li != null && !li.isEmpty())
-			this.addRecipe("rc lubricant", 100, li.get(0), RecipeLevel.MODINTERACT);
+		if (li != null && !li.isEmpty()) {
+			ArrayList<ItemStack> li2 = OreDictionary.getOres("gemLatex");
+			this.addRecipe("rc lubricant", 100, (li2.isEmpty() ? li : li2).get(0), RecipeLevel.MODINTERACT);
+		}
 	}
 
 	@Override
