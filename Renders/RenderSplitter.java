@@ -30,7 +30,7 @@ public class RenderSplitter extends RotaryTERenderer
 	private ModelSplitter2 SplitterModel2 = new ModelSplitter2();
 
 	@Override
-	protected String getTextureSubfolder() {
+	public String getTextureSubfolder() {
 		return "Transmission/";
 	}
 

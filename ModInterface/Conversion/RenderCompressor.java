@@ -26,7 +26,7 @@ public class RenderCompressor extends RotaryTERenderer
 	private ModelCompressor CompressorModel = new ModelCompressor();
 
 	@Override
-	protected String getTextureSubfolder() {
+	public String getTextureSubfolder() {
 		return "Converter/";
 	}
 

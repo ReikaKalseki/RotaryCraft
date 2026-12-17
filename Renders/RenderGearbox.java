@@ -76,7 +76,7 @@ public class RenderGearbox extends RotaryTERenderer
 	}
 
 	@Override
-	protected String getTextureSubfolder() {
+	public String getTextureSubfolder() {
 		return "Transmission/Gear/";
 	}
 

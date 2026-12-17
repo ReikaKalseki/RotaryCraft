@@ -39,7 +39,7 @@ public class RenderAdvGear extends RotaryTERenderer
 	private int itemMetadata = 0;
 
 	@Override
-	protected String getTextureSubfolder() {
+	public String getTextureSubfolder() {
 		return "Transmission/";
 	}
 

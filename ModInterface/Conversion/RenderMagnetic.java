@@ -25,7 +25,7 @@ public class RenderMagnetic extends RotaryTERenderer
 	private ModelMagnetic DynamoModel = new ModelMagnetic();
 
 	@Override
-	protected String getTextureSubfolder() {
+	public String getTextureSubfolder() {
 		return "Converter/";
 	}
 

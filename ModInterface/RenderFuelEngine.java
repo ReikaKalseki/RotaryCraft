@@ -26,7 +26,7 @@ public class RenderFuelEngine extends RotaryTERenderer
 	//private ModelFuelEngineV FuelModelV = new ModelFuelEngineV();
 
 	@Override
-	protected String getTextureSubfolder() {
+	public String getTextureSubfolder() {
 		return "Converter/";
 	}
 

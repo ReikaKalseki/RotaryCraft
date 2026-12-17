@@ -26,7 +26,7 @@ public class RenderElecMotor extends RotaryTERenderer
 	private ModelElecMotor ElecMotorModel = new ModelElecMotor();
 
 	@Override
-	protected String getTextureSubfolder() {
+	public String getTextureSubfolder() {
 		return "Converter/";
 	}
 

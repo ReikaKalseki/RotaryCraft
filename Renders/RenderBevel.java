@@ -32,7 +32,7 @@ public class RenderBevel extends RotaryTERenderer {
 	private final ModelBevel BevelModel = new ModelBevel();
 
 	@Override
-	protected String getTextureSubfolder() {
+	public String getTextureSubfolder() {
 		return "Transmission/";
 	}
 

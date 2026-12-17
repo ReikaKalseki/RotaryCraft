@@ -31,7 +31,7 @@ public class RenderClutch extends RotaryTERenderer
 	private ModelVClutch ClutchModelV = new ModelVClutch();
 
 	@Override
-	protected String getTextureSubfolder() {
+	public String getTextureSubfolder() {
 		return "Transmission/Shaft";
 	}
 

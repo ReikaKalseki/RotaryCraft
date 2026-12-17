@@ -44,7 +44,7 @@ public abstract class RotaryTERenderer extends TileEntityRenderBase implements T
 		return "/Reika/RotaryCraft/Textures/TileEntityTex/"+this.getTextureSubfolder();
 	}
 
-	protected String getTextureSubfolder() {
+	public String getTextureSubfolder() {
 		return "";
 	}
 

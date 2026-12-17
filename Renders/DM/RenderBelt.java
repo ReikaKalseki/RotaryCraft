@@ -33,7 +33,7 @@ public class RenderBelt extends RotaryTERenderer
 	private ModelBelt BeltModel = new ModelBelt();
 
 	@Override
-	protected String getTextureSubfolder() {
+	public String getTextureSubfolder() {
 		return "Transmission/";
 	}
 

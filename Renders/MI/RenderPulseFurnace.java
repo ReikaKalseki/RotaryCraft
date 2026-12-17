@@ -28,7 +28,7 @@ public class RenderPulseFurnace extends RotaryTERenderer
 	private ModelPulseFurnace PulseFurnaceModel = new ModelPulseFurnace();
 
 	@Override
-	protected String getTextureSubfolder() {
+	public String getTextureSubfolder() {
 		return "PulseJet/";
 	}
 

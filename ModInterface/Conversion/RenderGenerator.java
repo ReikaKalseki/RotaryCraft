@@ -26,7 +26,7 @@ public class RenderGenerator extends RotaryTERenderer
 	private ModelGenerator GeneratorModel = new ModelGenerator();
 
 	@Override
-	protected String getTextureSubfolder() {
+	public String getTextureSubfolder() {
 		return "Converter/";
 	}
 

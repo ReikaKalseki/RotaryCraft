@@ -27,7 +27,7 @@ public class RenderDynamo extends RotaryTERenderer
 	private ModelDynamo2 StaticModel = new ModelDynamo2();
 
 	@Override
-	protected String getTextureSubfolder() {
+	public String getTextureSubfolder() {
 		return "Converter/";
 	}
 

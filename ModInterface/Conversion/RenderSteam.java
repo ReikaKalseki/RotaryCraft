@@ -27,7 +27,7 @@ public class RenderSteam extends RotaryTERenderer
 	//private ModelSteamTurbineV SteamModelV = new ModelSteamTurbineV();
 
 	@Override
-	protected String getTextureSubfolder() {
+	public String getTextureSubfolder() {
 		return "Converter/";
 	}
 

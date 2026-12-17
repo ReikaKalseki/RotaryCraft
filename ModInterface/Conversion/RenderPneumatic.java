@@ -26,7 +26,7 @@ public class RenderPneumatic extends RotaryTERenderer
 	//private ModelPneumaticV PneumaticModelV = new ModelPneumaticV();
 
 	@Override
-	protected String getTextureSubfolder() {
+	public String getTextureSubfolder() {
 		return "Converter/";
 	}
 

@@ -28,7 +28,7 @@ public class RenderMultiClutch extends RotaryTERenderer
 	private ModelMultiClutch MultiClutchModel = new ModelMultiClutch();
 
 	@Override
-	protected String getTextureSubfolder() {
+	public String getTextureSubfolder() {
 		return "Transmission/";
 	}
 

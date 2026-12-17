@@ -29,7 +29,7 @@ public class RenderFriction extends RotaryTERenderer
 	private ModelFriction FrictionModel = new ModelFriction();
 
 	@Override
-	protected String getTextureSubfolder() {
+	public String getTextureSubfolder() {
 		return "Friction/";
 	}
 

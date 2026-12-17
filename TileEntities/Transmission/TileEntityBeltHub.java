@@ -29,6 +29,7 @@ import Reika.RotaryCraft.API.Power.PowerGenerator;
 import Reika.RotaryCraft.API.Power.ShaftMerger;
 import Reika.RotaryCraft.Auxiliary.ItemStacks;
 import Reika.RotaryCraft.Auxiliary.PowerSourceList;
+import Reika.RotaryCraft.Auxiliary.RotaryAux;
 import Reika.RotaryCraft.Auxiliary.Interfaces.PowerSourceTracker;
 import Reika.RotaryCraft.Auxiliary.Interfaces.SimpleProvider;
 import Reika.RotaryCraft.Auxiliary.Interfaces.TransmissionReceiver;
@@ -101,7 +102,10 @@ public class TileEntityBeltHub extends TileEntityPowerReceiver implements PowerG
 
 	private void playSound(World world, int x, int y, int z) {
 		if (sound.checkCap()) {
-			SoundRegistry.BELT.playSoundAtBlock(world, x, y, z, 0.6F, 1F);
+			float volume = 0.6F;
+			if (RotaryAux.isMuffled(this))
+				volume *= 0.333F;
+			SoundRegistry.BELT.playSoundAtBlock(world, x, y, z, volume, 1F);
 		}
 	}
 

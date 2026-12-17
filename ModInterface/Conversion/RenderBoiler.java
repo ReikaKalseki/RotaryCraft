@@ -30,7 +30,7 @@ public class RenderBoiler extends RotaryTERenderer
 	private ModelBoiler BoilerModel = new ModelBoiler();
 
 	@Override
-	protected String getTextureSubfolder() {
+	public String getTextureSubfolder() {
 		return "Converter/";
 	}
 

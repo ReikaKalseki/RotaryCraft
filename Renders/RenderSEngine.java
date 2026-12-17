@@ -67,7 +67,7 @@ public class RenderSEngine extends RotaryTERenderer
 	private static final Glow jetGlow = new Glow(255, 150, 20, 192).setScale(0.4);
 
 	@Override
-	protected String getTextureSubfolder() {
+	public String getTextureSubfolder() {
 		return "Engine/";
 	}
 

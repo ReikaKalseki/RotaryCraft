@@ -29,7 +29,7 @@ public class RenderHeater extends RotaryTERenderer
 	private ModelHeater HeaterModel = new ModelHeater();
 
 	@Override
-	protected String getTextureSubfolder() {
+	public String getTextureSubfolder() {
 		return "Heater/";
 	}
 

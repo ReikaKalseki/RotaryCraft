@@ -31,7 +31,7 @@ public class RenderShaft extends RotaryTERenderer
 	private ModelCross crossModel = new ModelCross();
 
 	@Override
-	protected String getTextureSubfolder() {
+	public String getTextureSubfolder() {
 		return "Transmission/Shaft/";
 	}
 
